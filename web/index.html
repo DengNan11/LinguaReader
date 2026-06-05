@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinguaReader</title>
+    <link rel="stylesheet" href="/web/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="mark">阅</div>
+          <div>
+            <h1>LinguaReader</h1>
+            <p>按章节翻译，适合持续阅读</p>
+          </div>
+        </div>
+
+        <label class="import">
+          <input
+            id="fileInput"
+            type="file"
+            accept=".epub,.docx,.pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
+          />
+          <span>导入 EPUB / DOCX / PDF</span>
+        </label>
+
+        <section class="panel">
+          <div class="panel-title">拆分方式</div>
+          <select id="splitModeSelect" class="language-select">
+            <option value="outline2">论文大纲：前两级</option>
+            <option value="novel">小说章节</option>
+            <option value="auto">自动</option>
+          </select>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">翻译风格</div>
+          <select id="promptSelect" class="language-select">
+            <option value="auto">自动</option>
+          </select>
+          <div class="book-actions">
+            <button id="newPromptBtn" type="button" class="secondary">新增提示词</button>
+            <button id="editPromptBtn" type="button" class="secondary">编辑当前</button>
+          </div>
+          <div id="promptEditor" class="prompt-editor hidden">
+            <input id="promptIdInput" type="text" placeholder="id，例如 technical" />
+            <input id="promptLabelInput" type="text" placeholder="显示名称" />
+            <input id="promptTemperatureInput" type="number" min="0" max="2" step="0.1" placeholder="temperature" />
+            <textarea id="promptDescriptionInput" placeholder="说明"></textarea>
+            <textarea id="promptSystemInput" placeholder="system_prompt，支持 {target_language}"></textarea>
+            <textarea id="promptUserInput" placeholder="user_prompt_template，支持 {chapter_title} {source_text} {target_language}"></textarea>
+            <div class="book-actions">
+              <button id="savePromptBtn" type="button" class="secondary">保存提示词</button>
+              <button id="closePromptEditorBtn" type="button" class="secondary">关闭</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">目标语言</div>
+          <select id="languageSelect" class="language-select"></select>
+          <div class="language-add">
+            <input id="languageInput" type="text" placeholder="添加语言，如 Dutch" />
+            <button id="addLanguageBtn" type="button" class="secondary">添加</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">书籍</div>
+          <div id="bookList" class="book-list empty">还没有导入书籍</div>
+          <div class="book-actions">
+            <button id="reparseBookBtn" type="button" class="secondary" disabled>重新解析</button>
+            <button id="deleteBookBtn" type="button" class="secondary danger" disabled>删除书籍</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">术语表</div>
+          <textarea id="glossaryText" class="glossary-text" placeholder="原文术语 = 目标译法"></textarea>
+          <button id="saveGlossaryBtn" type="button" class="secondary" disabled>保存术语表</button>
+        </section>
+
+        <section class="panel chapters-panel">
+          <div class="panel-title">章节</div>
+          <div id="chapterList" class="chapter-list empty">请选择一本书</div>
+        </section>
+      </aside>
+
+      <main class="reader">
+        <header class="toolbar">
+          <div>
+            <div id="bookTitle" class="book-title">未选择书籍</div>
+            <div id="chapterTitle" class="chapter-title">导入 EPUB 后选择章节开始阅读</div>
+          </div>
+          <div class="actions">
+            <button id="translateBtn" disabled>翻译本章</button>
+            <button id="retranslateBtn" class="secondary" disabled>重新翻译</button>
+            <button id="cancelTranslateBtn" class="secondary" disabled title="当前模型请求无法立即中断；取消会在当前段完成后停止后续段。">取消翻译</button>
+            <button id="downloadChapterBtn" class="secondary" disabled>下载本章</button>
+            <button id="downloadBookBtn" class="secondary" disabled>下载已翻译</button>
+            <div class="action-hint">取消会在当前段完成后停止后续段</div>
+          </div>
+        </header>
+
+        <div id="status" class="status"></div>
+
+        <section class="reading-grid">
+          <article class="column">
+            <div class="column-header">原文</div>
+            <div id="sourceText" class="prose muted">请选择章节。</div>
+          </article>
+          <article class="column translation-column">
+            <div id="targetHeader" class="column-header">流畅英文</div>
+            <div id="translationText" class="prose muted">本章还没有翻译。</div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="/web/app.js"></script>
+  </body>
+</html>
